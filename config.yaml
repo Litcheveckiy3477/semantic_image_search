@@ -1,0 +1,55 @@
+project:
+  name: visual_semantic_satellite_search
+  seed: 42
+
+paths:
+  data_root: images
+  artifacts_dir: artifacts
+  splits_dir: artifacts/splits
+  eda_dir: artifacts/eda
+  qdrant_storage: artifacts/qdrant_storage
+  metrics_path: artifacts/metrics/retrieval_metrics.json
+
+data:
+  image_size: 224
+  validation_size: 0.15
+  test_size: 0.15
+  num_workers: 0
+
+training:
+  baseline_epochs: 3
+  finetune_epochs: 10
+  batch_size: 32
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+
+embedding:
+  dimension: 256
+  triplet_margin: 0.2
+  classes_per_batch: 8
+  samples_per_class: 4
+
+# Three retrieval models, one Qdrant collection each. `embeddings_prefix` maps to
+# the artifacts/embeddings/<prefix>_{gallery,query}_emb.npy files written by
+# notebooks 02 (baseline) and 05 (finetuned, metric). The baseline is a frozen
+# ImageNet ResNet50, so it has no checkpoint.
+models:
+  baseline:
+    collection: patternnet_imagenet_baseline
+    embeddings_prefix: imagenet
+    dim: 2048
+    checkpoint: null
+  finetuned:
+    collection: patternnet_finetuned
+    embeddings_prefix: finetuned
+    dim: 2048
+    checkpoint: artifacts/models/resnet50_finetuned.pt
+  metric:
+    collection: patternnet_metric
+    embeddings_prefix: metric
+    dim: 256
+    checkpoint: artifacts/models/resnet50_metric.pt
+
+retrieval:
+  top_k: 10
+  distance: cosine
